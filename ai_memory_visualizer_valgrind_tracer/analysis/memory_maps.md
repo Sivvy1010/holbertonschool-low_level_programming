@@ -67,9 +67,9 @@ After this we then have the for loop\
    `arr[i] = i * 11;`
    - the values after each loop will be 0, 11, 22, 33, 44. These elements are then stored on the heap. we can follow the mapping like this
 
-     stack - make_numbers
-           - n = 5
-           - i = 5 (after loop)
+     stack - make_numbers\
+           - n = 5\
+           - i = 5 (after loop)\
 
      Heap - arr[0] [11] [22] [33] [44]
 
