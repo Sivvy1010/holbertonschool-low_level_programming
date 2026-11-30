@@ -84,12 +84,12 @@ After this we then have the for loop\
 The program then runs `free(a);`: a refers to the heap array, so `free(a);` releases that one array. To understand what happens here we can visualize the pointers like this:\
 -before `free(a)`:\
 a ---------|         HEAP\
-                     ----->   [0] [11] [22] [33] [44]\
+----------------->   [0] [11] [22] [33] [44]\
 b ---------|\
 
 -after `free(a);`\
 a ---------|         HEAP\
-                     ----->   The array's lifetime has ended, a valid array is no longer accessible. \
+----------------->   The array's lifetime has ended, a valid array is no longer accessible. \
 b ---------|\
 
 The pointers variables `a` and `b` have not gone out of scope, `main` is still running, yet the heap array has been freed and the pointers should not be used to access the array. In C, a safe rule regarding a pointer that points to an object whose lifetime has ended should not be read, printed, or used. 
