@@ -139,6 +139,5 @@ None of these operations are safe and can have undefined results. Some results c
 [Explain allocation, ownership, and deallocation]
 
 ## AI review
-[One specific AI explanation that was wrong, incomplete, or misleading.
-State the claim, what the code actually does, and how you corrected it.]
-
+An earlier AI explanation described `b` as still containing the old address after `free(a)`, This was an incomplete way to explain what happens. `a` and `b` are still pointer variables in `main`, but the heap array they referred to has been released. In C, I must not rely on either old pointer values after that object's lifetime ends. I must not derefference or print it.
+I corrected my memory map by showing that the array has been released and that `a` and `b` must no longer be used to access it. I do not treat the old address printed by one run as a reliable value.
