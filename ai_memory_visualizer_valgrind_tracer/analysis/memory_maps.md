@@ -69,7 +69,7 @@ After this we then have the for loop\
 
      stack - make_numbers\
            - n = 5\
-           - i = 5 (after loop)\
+           - i = 5 (after loop)
 
      Heap - arr[0] [11] [22] [33] [44]
 
@@ -81,7 +81,7 @@ After this we then have the for loop\
   After that this line runs\
   `printf("  a=%p b=%p a[2]=%d b[2]=%d\n", (void *)a, (void *)b, a[2], b[2]);` a[2] and b[2] both print 22 because both pointers refer to the same array.
 
-The program then runs `free(a);`: a refers to the heap array, so `free(a);` releases that one array. To understand what happens here we can visualize the pointers like this:\
+The program then runs `free(a);`: a refers to the heap array, so `free(a);` releases that one array. To understand what happens here we can visualize the pointers like this:
 
 Both pointers reference the same heap allocation.
 - Before `free(a);`
