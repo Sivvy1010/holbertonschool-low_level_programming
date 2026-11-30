@@ -84,6 +84,7 @@ After this we then have the for loop\
 The program then runs `free(a);`: a refers to the heap array, so `free(a);` releases that one array. To understand what happens here we can visualize the pointers like this:\
 
 Both pointers reference the same heap allocation.
+- Before `free(a);`
 
 ```-before free(a):
 a ------┐
@@ -95,7 +96,7 @@ HEAP: [0] [11] [22] [33] [44]
 b ------┘
 ```
 
-
+- After `free(a);`
 The allocated memory has been released. Both pointers are now dangling.
 
 ```-after free(a);
