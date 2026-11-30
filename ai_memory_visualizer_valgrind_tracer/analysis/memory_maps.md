@@ -120,13 +120,14 @@ Finally the remaining statements which try to use `b` after the array it referre
 `b[3] = 1234;` - this tries to write to the old array. \
 `printf( " wrote b[3]=%d\n", b[3]);` - the final line tries to read from it again. \
 
-During my findings and running the program, we found this output: \
-$ ./a.out \
-`aliasing_example: aliasing and use-after-free (Valgrind should report it)`\
-  `a=0x61c6058d6420 b=0x61c6058d6420 a[2]=22 b[2]=22`\
-  `after free(a): b=0x61c6058d6420 (dangling)`\
- `reading b[2]=98209083`\
-`wrote b[3]=1234`\
+During my findings and running the program, we found this output:
+```$ ./a.out
+aliasing_example: aliasing and use-after-free (Valgrind should report it)
+a=0x61c6058d6420 b=0x61c6058d6420 a[2]=22 b[2]=22
+after free(a): b=0x61c6058d6420 (dangling)
+reading b[2]=98209083
+wrote b[3]=1234
+```
 None of these operations are safe and can have undefined results. Some results can be, it may run, print unexpected data, or crash. As we can see from the above output, after `free(a)` was ran the dangling pointer `b` read undefined output at b[2] printed`98209083` when it read b[2] after the array had been freed, This is evidence of undefined behaviour. Yet after the read, it was still able to write `1234` at b[3]. This does not make the write valid or safe. 
 
 
