@@ -5,6 +5,10 @@
 I ran Valgrind with full leak checking, all leak kinds shown, and origin tracking:
 
 ```
+
+valgrind --leak-check=full --show-leak-kinds=all \
+  --track-origins=yes --errors-for-leak-kinds=all ./stack_example
+
 valgrind --leak-check=full --show-leak-kinds=all \
   --track-origins=yes --errors-for-leak-kinds=all ./heap_example
 
@@ -13,7 +17,7 @@ valgrind --leak-check=full --show-leak-kinds=all \
 ```
 
 #### stack_example
-Valgrind reported 0 errors. It found no invalid reads or writes, uninitialized-value uses, or leaks. The heap summary showed one allocation and one free, with no heap blocks in use at exit.
+Valgrind reported 0 errors. It found no invalid reads or writes, uninitialized-value uses, or leaks. The heap summary showed one allocation and one free, with no heap blocks in use at exit. This seems consistent with my previous report as the memory management deals with the stack memory, not the heap memory, its own variables are automatic local objects with stack lifetime.
 
 `walk_stack` creates a marker local in each recursive call. Each call’s marker stays alive while that call is paused for a deeper recursive call, so it can be printed after that recursive call returns.
 
