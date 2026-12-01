@@ -1,3 +1,6 @@
 ## C - Singly linked lists
 ___
+#### Projects
 
+- Add file `lists.h`
+- Add file `0-print_list.c`
