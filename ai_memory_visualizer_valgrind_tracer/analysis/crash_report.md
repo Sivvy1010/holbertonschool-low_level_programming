@@ -1,3 +1,6 @@
+# Crash Report: `crash_example`
+
+**Valgrind Output**
 ```Run Valgrind on crash_example.
 $ valgrind --track-origins=yes --leak-check=full ./crash_example
 ==15339== Memcheck, a memory error detector
@@ -38,3 +41,33 @@ crash_example: deterministic NULL dereference (segmentation fault)
 ==15339== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
 Segmentation fault         (core dumped) valgrind --track-origins=yes --leak-check=full ./crash_example
 ```
+## What happened
+
+When I ran the program, it ended with a segmentation fault. Valgrind reported an invalid 4-byte write at `crash_example.c:32`, to address `0x0`.
+
+In `main`, `n` is set to `0`, then passed to `allocate_numbers`. That function checks whether `n` is zero or less. Because it is, the function returns `NULL` without allocating an array. The returned value is stored in `nums`, so `nums` is still `NULL`. The next line tries to run `nums[0] = 42;`. This tries to write the value `42` to the location that `nums` points to—but `nums` does not point to a valid location.
+That is why Valgrind reports a write to address `0x0`, and why the program stops at that line.
+
+## What kind of memory problem it is
+
+This is a null-pointer write. The variable `nums` is local to `main`, but the problem is not that the program is writing to the variable on the stack. It is trying to write to the address stored inside `nums`, which is null. 
+The program never gets an array from the heap in this run, because `allocate_numbers` returns before calling `malloc`. Trying to use a null pointer this way is undefined behavior in C. The segmentation fault is what happened when the program made that invalid write.
+
+## What Valgrind reported
+
+- An invalid write of 4 bytes at line 32, to address `0x0`.
+- The program then stopped with signal 11 (`SIGSEGV`).
+- Valgrind reported 1,024 bytes as “still reachable” at exit, but no bytes as definitely, indirectly, or possibly lost.
+
+The “still reachable” memory does not show that `allocate_numbers` leaked an array. For `n == 0`, that function does not allocate one. The output does not say where the 1,024-byte block came from, so I cannot identify its source from this run alone.
+
+## Checking AI explanations
+
+The explanation that the crash comes from writing through a null pointer is supported by both the code and Valgrind’s output. The code shows how `nums` becomes null, and Valgrind identifies the invalid write at the line that uses `nums[0]`.
+
+A stack-overflow explanation does not fit this example: Valgrind reports a write to address `0x0`, and the code does not use recursion or a large stack allocation. A use-after-free explanation also does not fit, because `nums` is not freed before the write. The main issue is that the program uses `nums` even though it is null.
+
+## Possible fix
+
+Before using `nums`, check whether `allocate_numbers` returned `NULL` and handle that case. The program could also use a positive value for `n` if it needs an array. Since `allocate_numbers` returns `NULL` when `n` is zero, `main` must not assume that it received an array.
+
