@@ -16,32 +16,39 @@ valgrind --leak-check=full --show-leak-kinds=all \
   --track-origins=yes --errors-for-leak-kinds=all ./aliasing_example
 ```
 
-#### stack_example
-Valgrind reported 0 errors. It found no invalid reads or writes, uninitialized-value uses, or leaks. The heap summary showed one allocation and one free, with no heap blocks in use at exit. This seems consistent with my previous report as the memory management deals with the stack memory, not the heap memory, its own variables are automatic local objects with stack lifetime.
+- `--leak-check=full` checks memory leaks in detail.
+- `--show-leak-kinds=all` shows the different types of leaks.
+- `--track-origins=yes` helps find where some memory problems started.
+- `--errors-for-leak-kinds=all` counts all leak types as errors
 
-`walk_stack` creates a marker local in each recursive call. Each call’s marker stays alive while that call is paused for a deeper recursive call, so it can be printed after that recursive call returns.
+  
+## stack_example
 
-The variables `local_int`, `local_buf`, and `p_local` are different: they are local to `dump_frame`, not to `walk_stack`. Each call to `dump_frame` creates these variables and returns before execution continues. Within a `dump_frame` call, `p_local` points to that call’s `local_int`. The program does not use the pointer after the function returns, so this run shows no use-after-lifetime error.
+Valgrind reported no errors. It found no invalid reads or writes, and no heap memory left unfreed. It reported one allocation and one free, with no heap blocks still in use when the program ended. This seems consistent with my previous report as the memory management deals with the stack memory, not the heap memory, its own variables are automatic local objects with stack lifetime.
 
-The printed addresses are observations from this run; they do not by themselves establish a universal stack layout. The lifetime analysis follows from the functions’ scopes and call sequence.
+The program also uses local variables. In `walk_stack`, each recursive call creates its own `marker`. A call’s marker stays available while that call waits for a deeper call to finish.
+The variables `local_int`, `local_buf`, and `p_local` are declared inside dump_frame, not inside `walk_stack`. Each time `dump_frame` runs, it creates those local variables. During that call, `p_local` points to that call’s `local_int`. The program does not use `p_local` after `dump_frame` returns, so this run does not show it being used after its local variable’s lifetime ends.
 
-#### heap_example
-Valgrind reported a definite leak of 6 bytes in one block. The allocation occurred in `person_new` at heap_example.c:21, called from `main` at heap_example.c:51. The block was still allocated when the program exited, and Valgrind reported no pointer to it as reachable.
+The addresses printed by the program show what happened in this particular run. They do not prove that all programs will use the same stack layout.
 
-The heap summary showed 5 allocations and 4 frees, with 6 bytes still in use at exit. This is consistent with one allocation not being freed. The stack trace identifies where that block was allocated, but the Valgrind output alone does not identify which field or object it represents. I need to inspect the source around line 21 and the ownership and cleanup code in `main` to name the object and explain exactly where its owning pointer was lost or left unfreed.
+## heap_example
 
-#### aliasing_example
-Valgrind reported three invalid accesses to a 20-byte heap block after it had been freed. The block was allocated in `make_numbers` and freed in `main`. The program output indicates that `a` and `b` point to the same address, so they are aliases for the same allocation. Freeing the allocation through `a` ends its lifetime; it does not make `b` valid.
+Valgrind reported one definite leak of 6 bytes in one block that was allocated but no freed before the program ended. It traced the allocation to `person_new` at `heap_example.c:21`, which was called from `main` at heap_example.c:51.
+Valgrind counted 5 allocations and 4 frees, with 6 bytes still in use at exit. That matches the report of one block not being freed. The output tells me where the block was allocated, but not what the block represents, I need to check the source code to identify which object it belongs to and why it was not freed.
 
-After the free, the program performed:
+## aliasing_example
 
-An invalid 4-byte read at offset 8 in the block, consistent with reading `b[2]`.
-An invalid 4-byte write at offset 12, consistent with writing `b[3]`.
-An invalid 4-byte read at offset 12, consistent with reading `b[3]` after the write.
-These are use-after-free accesses. The fact that the program printed the old value `22` and later printed `1234` does not make the accesses valid; using a pointer to access an object after its lifetime ends is undefined behavior.
+Valgrind reported three invalid accesses involving a 20-byte heap block that had already been freed. The block was allocated in `make_numbers` and freed in `main`. The program output shows that `a` and `b` point to the same address, This means they are two pointers to the same block of memory. Freeing the block through `a` ends its lifetime, which in turn makes `b` invalid.
 
-Valgrind reported no leak for this run: it showed 2 allocations and 2 frees, with no heap blocks in use at exit. This does not make the invalid accesses safe; leak checking and invalid-access checking identify different problems.
+After the block is freed, the program used b to:
+- Read 4 bytes at offset 8, which matches reading b[2].
+- Write 4 bytes at offset 12, which matches writing b[3].
+- Read 4 bytes at offset 12, which matches reading b[3] after the write.
+  
+These are use-after-free errors. The program is trying to access memory after it has been freed. Seeing the old value of `22` or the later value of `1234` in the output does not make those access safe. The programs behaviour is undefined after it access the freed block.
+
+Valgrind reported no memory leak in this run, it counted 2 allocations and 2 frees, with no heap block left in use at exit.  That does not make the invalid access a sign of things running normal. Memory leaks and use-after-free errors are different kinds of memory problems. 
 
 **Review of AI assistance**
-An initial AI explanation described the printed `local_int`, `local_buf`, and `p_local` as though they belonged to the recursive `walk_stack` frames. That was imprecise: the source declares those variables inside `dump_frame`, so they belong to separate, short-lived `dump_frame` calls. Only marker belongs to each `walk_stack` call. I corrected the explanation by checking the variable declarations and the order in which `dump_frame` returns and recursion begins.
-
+An early AI explanation made it sound as if `local_int`, `local_buf`, and `p_local` belonged to the recursive calls to `walk_stack`. That was incorrect: the source declares them in `dump_frame`. Each call to `dump_frame` creates those variables, and they stop being valid when that call returns. The variable marker, on the other hand, is declared in `walk_stack`, so each recursive call has its own marker.
+I corrected the explanation by checking where the variables are declared and when each function returns.
