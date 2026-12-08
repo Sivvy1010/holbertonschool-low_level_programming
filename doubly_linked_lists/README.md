@@ -11,3 +11,4 @@ ___
 - Add `3-add_dnodeint_end.c` file
 - Add `4-free_dlistint.c` file
 - Add `5-get_dnodeint.c` file
+- Add `6-sum_dlistint.c` file
