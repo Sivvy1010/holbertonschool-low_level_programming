@@ -9,3 +9,4 @@ ___
 - Add `1-dlistint_len.c` file
 - Add `2-add_dnodeint.c` file
 - Add `3-add_dnodeint_end.c` file
+- Add `4-free_dlistint.c` file
