@@ -3,4 +3,5 @@ ___
 
 ### Projects
 
-- Add file `0-hash_table_create.c` 
+- Add file `0-hash_table_create.c`
+- Add file `1-djb2.c`
