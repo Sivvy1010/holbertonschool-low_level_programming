@@ -5,3 +5,4 @@ ___
 
 - Add file `0-hash_table_create.c`
 - Add file `1-djb2.c`
+- Add file `2-key_index.c`
