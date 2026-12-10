@@ -8,3 +8,4 @@ ___
 - Add file `2-key_index.c`
 - Add file `3-hash_table_set.c`
 - Add file `4-hash_table_get.c`
+- Add file `5-hash-table_print.c`
