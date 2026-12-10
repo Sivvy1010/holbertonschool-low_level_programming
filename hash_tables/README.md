@@ -9,3 +9,4 @@ ___
 - Add file `3-hash_table_set.c`
 - Add file `4-hash_table_get.c`
 - Add file `5-hash-table_print.c`
+- Add file `6-hash_table_deletc.c`
