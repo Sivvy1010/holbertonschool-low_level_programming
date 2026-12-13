@@ -2,7 +2,4 @@
 
 #### Projects
 
-
-#### Prototypes
-
-
+- Add `0-read_textfile.c`
