@@ -4,3 +4,4 @@
 
 - Add `0-read_textfile.c`
 - Add `1-create_file.c`
+- Add `2-append_text_to_file.c`
